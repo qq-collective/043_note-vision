@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Note Vision — QQ #043</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Zen+Kaku+Gothic+New:wght@300;400;700&family=Space+Mono:wght@400;700&display=swap');
+
+  :root {
+    --bg: #e8f0e9;
+    --bg2: #d4e4d6;
+    --ink: #0a1a0e;
+    --ink2: #1e3d26;
+    --gold: #1a5c32;
+    --gold2: #2e8048;
+    --rust: #7a3520;
+    --sage: #0f4a6e;
+    --card: #f0f7f1;
+    --border: #6a9e78;
+    --shadow: rgba(10,26,14,0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--ink);
+    color: var(--bg);
+    padding: 20px 32px;
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    border-bottom: 3px solid var(--gold);
+  }
+  header .qq-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--gold2);
+    letter-spacing: 0.15em;
+  }
+  header h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 300;
+    letter-spacing: 0.05em;
+  }
+  header .sub {
+    font-size: 12px;
+    color: #a09080;
+    margin-left: auto;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .tabs {
+    display: flex;
+    background: var(--bg2);
+    border-bottom: 2px solid var(--border);
+    padding: 0 32px;
+  }
+  .tab-btn {
+    padding: 14px 24px;
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--ink2);
+    letter-spacing: 0.08em;
+    transition: all 0.2s;
+    margin-bottom: -2px;
+  }
+  .tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); font-weight: 700; }
+  .tab-btn:hover:not(.active) { color: var(--ink); }
+
+  .panel { display: none; padding: 32px; max-width: 1100px; margin: 0 auto; }
+  .panel.active { display: block; }
+
+  .stage-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .stage-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 300;
+    color: var(--ink);
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .config-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .config-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .config-row label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--ink2);
+    width: 130px;
+    flex-shrink: 0;
+  }
+  .config-row input {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    border-radius: 3px;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .config-row input:focus { outline: none; border-color: var(--gold); }
+
+  .btn-primary {
+    background: var(--ink);
+    color: var(--bg);
+    border: none;
+    padding: 12px 28px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: background 0.2s;
+  }
+  .btn-primary:hover { background: var(--rust); }
+  .btn-primary:disabled { background: #999; cursor: not-allowed; }
+
+  .btn-secondary {
+    background: none;
+    color: var(--ink2);
+    border: 1px solid var(--border);
+    padding: 10px 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
+  .btn-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-small {
+    background: none;
+    color: var(--gold);
+    border: 1px solid var(--gold2);
+    padding: 4px 10px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+  .btn-small:hover { background: var(--gold); color: var(--bg); }
+
+  .status-bar {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 10px 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--ink2);
+    margin-bottom: 20px;
+    min-height: 38px;
+  }
+  .status-bar.running { color: var(--gold); border-color: var(--gold2); }
+  .status-bar.done { color: var(--sage); border-color: var(--sage); }
+  .status-bar.error { color: var(--rust); border-color: var(--rust); }
+
+  .progress-wrap { margin-bottom: 16px; }
+  .progress-bar { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--gold); transition: width 0.3s; width: 0%; }
+  .progress-label { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--ink2); margin-bottom: 6px; }
+
+  /* ── STAGE 1: 記事リスト ── */
+  .list-controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .list-controls .count-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--ink2);
+    margin-left: auto;
+  }
+
+  .note-list {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .note-list-header {
+    display: grid;
+    grid-template-columns: 32px 1fr 80px 60px 100px;
+    gap: 0;
+    background: var(--bg2);
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .note-list-header span {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--ink2);
+  }
+  .note-item {
+    display: grid;
+    grid-template-columns: 32px 1fr 80px 60px 100px;
+    gap: 0;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    transition: background 0.15s;
+  }
+  .note-item:last-child { border-bottom: none; }
+  .note-item:hover { background: #fef9ef; }
+  .note-item.selected { background: #fef9ef; }
+  .note-item input[type="checkbox"] { accent-color: var(--gold); width: 15px; height: 15px; cursor: pointer; }
+  .note-item .title {
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.4;
+    padding-right: 12px;
+  }
+  .note-item .title a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .note-item .title a:hover { color: var(--gold); }
+  .note-item .likes {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--gold);
+  }
+  .note-item .date {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: #a09080;
+  }
+  .note-item .fetch-status {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+  }
+  .fetch-status.pending { color: #a09080; }
+  .fetch-status.fetched { color: var(--sage); }
+  .fetch-status.fetching { color: var(--gold); }
+  .fetch-status.error { color: var(--rust); }
+
+  /* ── STAGE 2: セレクション ── */
+  .selection-summary {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 32px;
+    align-items: center;
+  }
+  .sel-stat { text-align: center; }
+  .sel-stat .num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    font-weight: 300;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .sel-stat .label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--ink2);
+    letter-spacing: 0.1em;
+  }
+  .sel-divider { width: 1px; background: var(--border); height: 50px; }
+
+  .selected-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .selected-table th {
+    background: var(--bg2);
+    padding: 10px 16px;
+    text-align: left;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--ink2);
+    border-bottom: 1px solid var(--border);
+  }
+  .selected-table td {
+    padding: 10px 16px;
+    font-size: 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .selected-table tr:last-child td { border-bottom: none; }
+  .selected-table tr:hover td { background: #fef9ef; }
+
+  /* ── STAGE 3: CHAT ── */
+  .chat-header-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .clone-avatar {
+    width: 44px; height: 44px;
+    background: var(--ink);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px; color: var(--gold2);
+    flex-shrink: 0;
+  }
+  .clone-info .name { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 300; }
+  .clone-info .desc { font-size: 11px; color: var(--ink2); font-family: 'Space Mono', monospace; }
+  .clone-status {
+    margin-left: auto;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 2px;
+    background: var(--bg2);
+    color: var(--ink2);
+    border: 1px solid var(--border);
+  }
+  .clone-status.online { background: #e8f5e8; color: var(--sage); border-color: var(--sage); }
+
+  .api-key-row {
+    display: flex; gap: 10px; margin-bottom: 12px; align-items: center;
+  }
+  .api-key-row label {
+    font-family: 'Space Mono', monospace; font-size: 11px; color: var(--ink2); flex-shrink: 0;
+  }
+  .api-key-row input {
+    flex: 1; padding: 8px 12px;
+    border: 1px solid var(--border); background: var(--bg);
+    border-radius: 3px; font-family: 'Space Mono', monospace;
+    font-size: 12px; color: var(--ink);
+  }
+
+  .rag-indicator {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 8px 14px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--ink2);
+    margin-bottom: 12px;
+    min-height: 32px;
+  }
+  .rag-indicator.active { color: var(--gold); border-color: var(--gold2); }
+
+  .chat-window {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    height: 480px;
+    overflow-y: auto;
+    padding: 20px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .chat-empty { margin: auto; text-align: center; color: var(--ink2); }
+  .chat-empty p { font-size: 12px; font-family: 'Space Mono', monospace; line-height: 1.8; }
+
+  .bubble {
+    max-width: 78%; padding: 12px 16px; border-radius: 4px;
+    font-size: 13px; line-height: 1.7;
+  }
+  .bubble.user {
+    background: var(--ink); color: var(--bg);
+    align-self: flex-end; border-radius: 4px 4px 0 4px;
+  }
+  .bubble.assistant {
+    background: #e8dfc8; color: #1a1208;
+    align-self: flex-start; border-radius: 4px 4px 4px 0;
+    border-left: 3px solid var(--gold);
+  }
+  .bubble .sender {
+    font-family: 'Space Mono', monospace; font-size: 9px;
+    letter-spacing: 0.1em; margin-bottom: 6px; opacity: 0.6;
+  }
+  .bubble .ref-articles {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(176,120,32,0.3);
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    color: var(--gold);
+    line-height: 1.6;
+  }
+
+  .chat-input-row { display: flex; gap: 10px; }
+  .chat-input-row textarea {
+    flex: 1; padding: 10px 14px;
+    border: 1px solid var(--border); background: var(--bg);
+    border-radius: 3px; font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 13px; color: var(--ink); resize: none; height: 60px; line-height: 1.5;
+  }
+  .chat-input-row textarea:focus { outline: none; border-color: var(--gold); }
+
+  .notice {
+    background: #fef9ef; border: 1px solid var(--gold2);
+    border-radius: 3px; padding: 12px 16px;
+    font-size: 12px; color: var(--ink2); margin-bottom: 12px;
+    font-family: 'Space Mono', monospace; line-height: 1.6;
+  }
+
+  .thinking { display: inline-flex; gap: 4px; align-items: center; padding: 8px 0; }
+  .thinking span {
+    width: 6px; height: 6px; background: var(--gold);
+    border-radius: 50%; animation: blink 1.2s infinite;
+  }
+  .thinking span:nth-child(2) { animation-delay: 0.2s; }
+  .thinking span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink {
+    0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
+    40% { opacity: 1; transform: scale(1.1); }
+  }
+
+  .tag-chip {
+    display: inline-block;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 2px 7px;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    color: var(--ink2);
+    margin: 2px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px;
+    color: var(--ink2);
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    line-height: 2;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="qq-num">QQ #043</span>
+  <h1>Note Vision</h1>
+  <span class="sub">note.com · RAG Clone Chat</span>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('fetch', this)">STAGE 1 · Fetch</button>
+  <button class="tab-btn" onclick="switchTab('select', this)">STAGE 2 · Select</button>
+  <button class="tab-btn" onclick="switchTab('chat', this)">STAGE 3 · Clone Chat</button>
+</div>
+
+<!-- ═══ STAGE 1: FETCH ═══ -->
+<div class="panel active" id="panel-fetch">
+  <div class="stage-label">STAGE 1</div>
+  <div class="stage-title">Fetch — note記事リストを取得する</div>
+
+  <div class="config-card">
+    <div class="config-row">
+      <label>noteユーザー名</label>
+      <input type="text" id="note-user" placeholder="your_note_username">
+    </div>
+    <div class="config-row">
+      <label>取得上限ページ数</label>
+      <input type="number" id="max-pages" value="5" min="1" max="20" style="width:80px; flex:none;">
+      <span style="font-family:'Space Mono',monospace;font-size:11px;color:var(--ink2);">× 10件 = 最大<span id="max-count">50</span>件</span>
+    </div>
+    <div style="display:flex; gap:12px;">
+      <button class="btn-primary" id="fetch-btn" onclick="startFetch()">▶ 記事リスト取得</button>
+      <button class="btn-secondary" onclick="loadDemo()">デモデータで試す</button>
+      <button class="btn-secondary" onclick="clearAll()" style="margin-left:auto;">データをリセット</button>
+    </div>
+  </div>
+
+  <div class="progress-wrap" id="progress-wrap" style="display:none;">
+    <div class="progress-label" id="progress-label">0 / 0</div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+  </div>
+
+  <div class="status-bar" id="fetch-status">待機中 — ユーザー名を入力して取得してください</div>
+
+  <div class="list-controls" id="list-controls" style="display:none;">
+    <button class="btn-small" onclick="selectAll()">全選択</button>
+    <button class="btn-small" onclick="selectNone()">全解除</button>
+    <button class="btn-small" onclick="selectTop(20)">スキ上位20件</button>
+    <span class="count-badge" id="selected-count">0件選択中</span>
+    <button class="btn-secondary" onclick="goToSelect()">選択した記事でStage 2へ →</button>
+  </div>
+
+  <div class="note-list" id="note-list" style="display:none;">
+    <div class="note-list-header">
+      <span></span>
+      <span>TITLE</span>
+      <span>♡ LIKES</span>
+      <span>DATE</span>
+      <span>CONTENT</span>
+    </div>
+    <div id="note-items"></div>
+  </div>
+</div>
+
+<!-- ═══ STAGE 2: SELECT ═══ -->
+<div class="panel" id="panel-select">
+  <div class="stage-label">STAGE 2</div>
+  <div class="stage-title">Select — 本文を取得してナレッジを構築する</div>
+
+  <div class="selection-summary">
+    <div class="sel-stat">
+      <div class="num" id="stat-selected">0</div>
+      <div class="label">SELECTED</div>
+    </div>
+    <div class="sel-divider"></div>
+    <div class="sel-stat">
+      <div class="num" id="stat-fetched">0</div>
+      <div class="label">FETCHED</div>
+    </div>
+    <div class="sel-divider"></div>
+    <div class="sel-stat">
+      <div class="num" id="stat-chars">—</div>
+      <div class="label">CHARS</div>
+    </div>
+    <div style="margin-left:auto; display:flex; gap:10px; flex-direction:column; align-items:flex-end;">
+      <button class="btn-primary" id="fetch-content-btn" onclick="fetchContents()">▶ 選択記事の本文を取得</button>
+      <button class="btn-secondary" onclick="buildChat()" id="build-btn" disabled>▶ Clone Chatを構築する</button>
+    </div>
+  </div>
+
+  <div class="status-bar" id="select-status">Stage 1で記事を選択してください</div>
+
+  <table class="selected-table" id="selected-table">
+    <thead>
+      <tr>
+        <th style="width:40%">TITLE</th>
+        <th style="width:15%">♡ LIKES</th>
+        <th style="width:15%">DATE</th>
+        <th style="width:30%">STATUS</th>
+      </tr>
+    </thead>
+    <tbody id="selected-tbody">
+      <tr><td colspan="4" class="empty-state">Stage 1で記事を選択してください</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══ STAGE 3: CLONE CHAT ═══ -->
+<div class="panel" id="panel-chat">
+  <div class="stage-label">STAGE 3</div>
+  <div class="stage-title">Clone Chat — <span id="clone-name">Note-C</span> に相談する</div>
+
+  <div class="chat-header-bar">
+    <div class="clone-avatar" id="clone-avatar">N</div>
+    <div class="clone-info">
+      <div class="name" id="clone-display-name">Note-C</div>
+      <div class="desc">powered by <span id="clone-user-label">—</span> のnoteナレッジ · RAG mode</div>
+    </div>
+    <div class="clone-status" id="clone-status-badge">OFFLINE</div>
+  </div>
+
+  <div class="api-key-row">
+    <label>API KEY</label>
+    <input type="password" id="api-key" placeholder="sk-ant-..." oninput="saveApiKey()">
+    <button class="btn-secondary" onclick="clearChat()">会話リセット</button>
+  </div>
+
+  <div class="notice" id="chat-notice">⚠ まずStage 1→2を実行してナレッジを構築してください。</div>
+
+  <div class="rag-indicator" id="rag-indicator">RAG: 待機中</div>
+
+  <div class="chat-window" id="chat-window">
+    <div class="chat-empty">
+      <p>Note-C に何でも聞いてください。<br>書いた記事の内容、テーマ、考え方など。</p>
+    </div>
+  </div>
+
+  <div class="chat-input-row">
+    <textarea id="chat-input" placeholder="読書について書いた記事を教えて…" onkeydown="handleKey(event)"></textarea>
+    <button class="btn-primary" id="send-btn" onclick="sendMessage()">送信</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════
+// STATE
+// ══════════════════════════════
+let noteArticles = [];   // Stage 1で取得した記事リスト
+let noteContents = {};   // {key: articleKey, body: string, title: string}
+let chatHistory = [];
+let cloneReady = false;
+let noteUsername = '';
+
+// ══════════════════════════════
+// UTILS
+// ══════════════════════════════
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+function setStatus(id, type, msg) {
+  const el = document.getElementById(id);
+  el.className = 'status-bar ' + type;
+  el.textContent = msg;
+}
+
+// ══════════════════════════════
+// TABS
+// ══════════════════════════════
+function switchTab(name, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ══════════════════════════════
+// STAGE 1: FETCH
+// ══════════════════════════════
+document.getElementById('max-pages').addEventListener('input', function() {
+  document.getElementById('max-count').textContent = this.value * 10;
+});
+
+async function startFetch() {
+  const user = document.getElementById('note-user').value.trim();
+  if (!user) { alert('ユーザー名を入力してください'); return; }
+  noteUsername = user;
+  noteArticles = [];
+  document.getElementById('note-items').innerHTML = '';
+
+  const btn = document.getElementById('fetch-btn');
+  btn.disabled = true;
+
+  // まずユーザー情報を取得して総記事数を確認
+  setStatus('fetch-status', 'running', `⟳ ${user} のユーザー情報を取得中...`);
+
+  try {
+    const userRes = await fetch(`https://note.com/api/v2/creators/${user}`);
+    if (!userRes.ok) throw new Error(`ユーザーが見つかりません (${userRes.status})`);
+    const userData = await userRes.json();
+    const totalNotes = userData.data?.noteCount || userData.data?.note_count || '?';
+
+    const maxPages = parseInt(document.getElementById('max-pages').value) || 5;
+    setStatus('fetch-status', 'running', `✓ ${user} — 総記事数: ${totalNotes}件。最大${maxPages}ページ取得します...`);
+
+    showProgress(0, maxPages);
+
+    for (let page = 1; page <= maxPages; page++) {
+      updateProgress(page, maxPages, `page ${page}`);
+      const res = await fetch(`https://note.com/api/v2/creators/${user}/contents?kind=note&page=${page}`);
+      if (!res.ok) break;
+      const data = await res.json();
+      const items = data.data?.contents || [];
+      if (items.length === 0) break;
+
+      items.forEach(item => {
+        noteArticles.push({
+          key: item.key || item.id,
+          title: item.name || item.title || '(タイトルなし)',
+          likes: item.likeCount || item.like_count || 0,
+          date: item.publishAt || item.publish_at || item.createdAt || '',
+          url: `https://note.com/${user}/n/${item.key || item.id}`,
+          selected: false,
+          fetched: false,
+        });
+      });
+
+      await sleep(300);
+    }
+
+    hideProgress();
+    renderNoteList();
+    setStatus('fetch-status', 'done', `✓ ${noteArticles.length}件の記事を取得しました。チェックして「Stage 2へ」を押してください`);
+    document.getElementById('list-controls').style.display = 'flex';
+    document.getElementById('note-list').style.display = 'block';
+
+  } catch(e) {
+    hideProgress();
+    setStatus('fetch-status', 'error', `✗ エラー: ${e.message}`);
+  }
+
+  btn.disabled = false;
+}
+
+function renderNoteList() {
+  const container = document.getElementById('note-items');
+  container.innerHTML = '';
+  // スキ数でソート
+  const sorted = [...noteArticles].sort((a, b) => b.likes - a.likes);
+  sorted.forEach(article => {
+    const div = document.createElement('div');
+    div.className = 'note-item' + (article.selected ? ' selected' : '');
+    div.id = 'item-' + article.key;
+    const dateStr = article.date ? new Date(article.date).toLocaleDateString('ja-JP', {year:'2-digit',month:'2-digit',day:'2-digit'}) : '—';
+    const fetchStatus = article.fetched ? '<span class="fetch-status fetched">✓ 取得済</span>' :
+                        noteContents[article.key] ? '<span class="fetch-status fetched">✓ 取得済</span>' :
+                        '<span class="fetch-status pending">未取得</span>';
+    div.innerHTML = `
+      <input type="checkbox" ${article.selected ? 'checked' : ''} onchange="toggleSelect('${article.key}', this.checked)">
+      <div class="title"><a href="${article.url}" target="_blank">${escHtml(article.title)}</a></div>
+      <div class="likes">♡ ${article.likes.toLocaleString()}</div>
+      <div class="date">${dateStr}</div>
+      <div>${fetchStatus}</div>
+    `;
+    container.appendChild(div);
+  });
+  updateSelectedCount();
+}
+
+function toggleSelect(key, checked) {
+  const article = noteArticles.find(a => a.key === key);
+  if (article) {
+    article.selected = checked;
+    const item = document.getElementById('item-' + key);
+    if (item) item.classList.toggle('selected', checked);
+  }
+  updateSelectedCount();
+}
+
+function selectAll() {
+  noteArticles.forEach(a => a.selected = true);
+  renderNoteList();
+}
+function selectNone() {
+  noteArticles.forEach(a => a.selected = false);
+  renderNoteList();
+}
+function selectTop(n) {
+  const sorted = [...noteArticles].sort((a, b) => b.likes - a.likes);
+  noteArticles.forEach(a => a.selected = false);
+  sorted.slice(0, n).forEach(a => {
+    const orig = noteArticles.find(x => x.key === a.key);
+    if (orig) orig.selected = true;
+  });
+  renderNoteList();
+}
+
+function updateSelectedCount() {
+  const count = noteArticles.filter(a => a.selected).length;
+  document.getElementById('selected-count').textContent = `${count}件選択中`;
+}
+
+function goToSelect() {
+  const selected = noteArticles.filter(a => a.selected);
+  if (selected.length === 0) { alert('記事を選択してください'); return; }
+  updateSelectPanel();
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-select').classList.add('active');
+  document.querySelectorAll('.tab-btn')[1].classList.add('active');
+}
+
+// ══════════════════════════════
+// STAGE 2: SELECT & FETCH CONTENT
+// ══════════════════════════════
+function updateSelectPanel() {
+  const selected = noteArticles.filter(a => a.selected);
+  document.getElementById('stat-selected').textContent = selected.length;
+  updateSelectStats();
+
+  const tbody = document.getElementById('selected-tbody');
+  tbody.innerHTML = '';
+  selected.forEach(article => {
+    const tr = document.createElement('tr');
+    tr.id = 'sel-' + article.key;
+    const dateStr = article.date ? new Date(article.date).toLocaleDateString('ja-JP') : '—';
+    const hasContent = noteContents[article.key];
+    tr.innerHTML = `
+      <td><a href="${article.url}" target="_blank" style="color:var(--ink);text-decoration:none;">${escHtml(article.title)}</a></td>
+      <td style="font-family:'Space Mono',monospace;font-size:11px;color:var(--gold);">♡ ${article.likes}</td>
+      <td style="font-family:'Space Mono',monospace;font-size:10px;color:#a09080;">${dateStr}</td>
+      <td id="status-${article.key}" style="font-family:'Space Mono',monospace;font-size:10px;">${hasContent ? '<span style="color:var(--sage)">✓ 取得済 ('+noteContents[article.key].length+'文字)</span>' : '<span style="color:#a09080">待機中</span>'}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  setStatus('select-status', 'running', `${selected.length}件選択済 — 「本文を取得」ボタンで本文を取得してください`);
+}
+
+function updateSelectStats() {
+  const selected = noteArticles.filter(a => a.selected);
+  const fetched = selected.filter(a => noteContents[a.key]);
+  const totalChars = fetched.reduce((s, a) => s + (noteContents[a.key]?.length || 0), 0);
+
+  document.getElementById('stat-selected').textContent = selected.length;
+  document.getElementById('stat-fetched').textContent = fetched.length;
+  document.getElementById('stat-chars').textContent = totalChars > 1000 ? Math.round(totalChars/1000) + 'k' : (totalChars || '—');
+
+  if (fetched.length > 0) {
+    document.getElementById('build-btn').disabled = false;
+  }
+}
+
+async function fetchContents() {
+  const selected = noteArticles.filter(a => a.selected);
+  if (selected.length === 0) { alert('記事が選択されていません'); return; }
+
+  const btn = document.getElementById('fetch-content-btn');
+  btn.disabled = true;
+
+  showProgress(0, selected.length);
+  setStatus('select-status', 'running', '本文取得中...');
+
+  let successCount = 0;
+  for (let i = 0; i < selected.length; i++) {
+    const article = selected[i];
+    updateProgress(i + 1, selected.length, article.title.slice(0, 20));
+
+    const statusEl = document.getElementById('status-' + article.key);
+    if (statusEl) statusEl.innerHTML = '<span style="color:var(--gold)">⟳ 取得中...</span>';
+
+    try {
+      // note非公式API: 記事詳細
+      const res = await fetch(`https://note.com/api/v3/notes/${article.key}`);
+      if (!res.ok) throw new Error(res.status);
+      const data = await res.json();
+
+      // 本文テキスト抽出（bodyやbody_md等、構造に応じて）
+      let body = '';
+      const noteData = data.data;
+      if (noteData) {
+        body = noteData.body || noteData.body_md || noteData.bodyText || '';
+        // HTMLタグ除去
+        body = body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        // 先頭3000文字まで（RAGの1記事分として十分）
+        body = body.slice(0, 3000);
+      }
+
+      if (body) {
+        noteContents[article.key] = body;
+        article.fetched = true;
+        successCount++;
+        if (statusEl) statusEl.innerHTML = `<span style="color:var(--sage)">✓ 取得済 (${body.length}文字)</span>`;
+      } else {
+        if (statusEl) statusEl.innerHTML = '<span style="color:var(--rust)">本文なし（有料記事の可能性）</span>';
+      }
+    } catch(e) {
+      if (statusEl) statusEl.innerHTML = `<span style="color:var(--rust)">✗ エラー</span>`;
+    }
+
+    await sleep(500); // rate limit対策
+  }
+
+  hideProgress();
+  updateSelectStats();
+  setStatus('select-status', 'done', `✓ ${successCount}/${selected.length}件の本文を取得しました`);
+  btn.disabled = false;
+
+  // localStorageに保存
+  saveToStorage();
+}
+
+// ══════════════════════════════
+// RAG: キーワードマッチ
+// ══════════════════════════════
+function ragSearch(query, topN = 4) {
+  const selected = noteArticles.filter(a => a.selected && noteContents[a.key]);
+  if (selected.length === 0) return [];
+
+  // クエリを形態素っぽく分割（スペース・句読点）
+  const words = query.replace(/[、。，．・]/g, ' ').split(/\s+/).filter(w => w.length >= 2);
+
+  const scored = selected.map(article => {
+    const text = (article.title + ' ' + (noteContents[article.key] || '')).toLowerCase();
+    let score = 0;
+    words.forEach(w => {
+      const wl = w.toLowerCase();
+      // タイトルにある場合は3倍
+      if (article.title.toLowerCase().includes(wl)) score += 3;
+      // 本文中の出現回数
+      const matches = (text.match(new RegExp(wl, 'g')) || []).length;
+      score += matches;
+    });
+    return { article, score };
+  });
+
+  return scored
+    .filter(s => s.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, topN)
+    .map(s => s.article);
+}
+
+// ══════════════════════════════
+// STAGE 3: CHAT
+// ══════════════════════════════
+function buildChat() {
+  const fetched = noteArticles.filter(a => a.selected && noteContents[a.key]);
+  if (fetched.length === 0) { alert('本文を取得してください'); return; }
+
+  noteUsername = document.getElementById('note-user').value.trim() || noteUsername;
+  const charName = generateCharName(noteUsername);
+
+  document.getElementById('clone-name').textContent = charName;
+  document.getElementById('clone-display-name').textContent = charName;
+  document.getElementById('clone-user-label').textContent = noteUsername;
+  document.getElementById('clone-avatar').textContent = charName[0];
+  document.getElementById('clone-status-badge').textContent = 'ONLINE';
+  document.getElementById('clone-status-badge').className = 'clone-status online';
+  document.getElementById('chat-notice').style.display = 'none';
+  cloneReady = true;
+
+  // Chatに遷移
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-chat').classList.add('active');
+  document.querySelectorAll('.tab-btn')[2].classList.add('active');
+
+  const win = document.getElementById('chat-window');
+  win.innerHTML = '';
+  const div = document.createElement('div');
+  div.className = 'bubble assistant';
+  div.innerHTML = `<div class="sender">${charName}</div>${escHtml(`📚 ${fetched.length}本のnote記事を読み込みました。質問に応じて関連する記事を参照しながら答えます。何でも聞いてください！`)}`;
+  win.appendChild(div);
+  chatHistory = [];
+}
+
+function generateCharName(username) {
+  const parts = username.split(/[-_]/).filter(p => p.length > 0);
+  if (parts.length === 1) return username.slice(0, 3).toUpperCase() + '-N';
+  return parts.map(p => p[0].toUpperCase()).join('') + '-N';
+}
+
+function saveApiKey() {
+  const key = document.getElementById('api-key').value;
+  if (key.startsWith('sk-ant-')) localStorage.setItem('nv_apikey', key);
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+
+  const apiKey = document.getElementById('api-key').value.trim();
+  if (!apiKey) { alert('APIキーを入力してください'); return; }
+  if (!cloneReady) { alert('まずStage 2で「Clone Chatを構築する」を押してください'); return; }
+
+  input.value = '';
+  addBubble('user', text);
+  chatHistory.push({ role: 'user', content: text });
+
+  // RAG検索
+  const relatedArticles = ragSearch(text, 4);
+  const ragContext = relatedArticles.length > 0
+    ? relatedArticles.map(a => `### ${a.title}\n${noteContents[a.key] || ''}`).join('\n\n---\n\n')
+    : '（関連記事なし）';
+
+  const ragLabel = relatedArticles.length > 0
+    ? `参照: ${relatedArticles.map(a => a.title).join(' / ')}`
+    : '関連記事なし — 一般的に回答';
+
+  document.getElementById('rag-indicator').textContent = `RAG: ${ragLabel}`;
+  document.getElementById('rag-indicator').className = 'rag-indicator active';
+
+  const charName = document.getElementById('clone-display-name').textContent;
+  const systemPrompt = buildSystemPrompt(charName, ragContext);
+
+  const thinkingId = addThinking();
+  document.getElementById('send-btn').disabled = true;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 700,
+        system: systemPrompt,
+        messages: chatHistory
+      })
+    });
+
+    removeThinking(thinkingId);
+
+    if (!res.ok) {
+      const err = await res.json();
+      addBubble('assistant', `⚠ APIエラー: ${err.error?.message || res.status}`);
+      chatHistory.pop();
+    } else {
+      const data = await res.json();
+      const reply = data.content[0].text;
+      addBubble('assistant', reply, relatedArticles);
+      chatHistory.push({ role: 'assistant', content: reply });
+    }
+  } catch(e) {
+    removeThinking(thinkingId);
+    addBubble('assistant', `⚠ エラー: ${e.message}`);
+    chatHistory.pop();
+  }
+
+  document.getElementById('send-btn').disabled = false;
+}
+
+function buildSystemPrompt(charName, ragContext) {
+  const username = document.getElementById('clone-user-label').textContent;
+  return `あなたは${charName}です。${username}というnoteクリエイターの思考・文体・テーマを体現したアシスタントです。
+
+【参照記事（今回の質問に関連するもの）】
+${ragContext}
+
+【話し方のルール】
+- 上記の参照記事の内容・言葉遣い・視点を自然に使って答える
+- 「記事によると〜」という言い方は避ける。自分の言葉として話す
+- 記事に書かれていないことは「そこまでは書いてないけど〜」と正直に言う
+- 箇条書きより会話調を優先する
+- 短く答えて、相手に問い返す形を大切にする
+
+【絶対禁止】
+「面白そうですね」「いかがでしょうか」「〜という方式」— これらは使わない。`;
+}
+
+function addBubble(role, text, refs) {
+  const win = document.getElementById('chat-window');
+  const empty = win.querySelector('.chat-empty');
+  if (empty) empty.remove();
+
+  const div = document.createElement('div');
+  div.className = 'bubble ' + role;
+  const charName = document.getElementById('clone-display-name').textContent;
+  let html = `<div class="sender">${role === 'user' ? 'YOU' : charName}</div>${escHtml(text).replace(/\n/g,'<br>')}`;
+
+  if (role === 'assistant' && refs && refs.length > 0) {
+    html += `<div class="ref-articles">参照: ${refs.map(a => escHtml(a.title)).join(' · ')}</div>`;
+  }
+  div.innerHTML = html;
+  win.appendChild(div);
+  win.scrollTop = win.scrollHeight;
+}
+
+let thinkingCounter = 0;
+function addThinking() {
+  const win = document.getElementById('chat-window');
+  const id = 'thinking-' + (++thinkingCounter);
+  const div = document.createElement('div');
+  div.className = 'bubble assistant';
+  div.id = id;
+  const charName = document.getElementById('clone-display-name').textContent;
+  div.innerHTML = `<div class="sender">${charName}</div><div class="thinking"><span></span><span></span><span></span></div>`;
+  win.appendChild(div);
+  win.scrollTop = win.scrollHeight;
+  return id;
+}
+function removeThinking(id) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+function clearChat() {
+  chatHistory = [];
+  document.getElementById('chat-window').innerHTML = `<div class="chat-empty"><p>Note-C に何でも聞いてください。<br>書いた記事の内容、テーマ、考え方など。</p></div>`;
+  document.getElementById('rag-indicator').textContent = 'RAG: 待機中';
+  document.getElementById('rag-indicator').className = 'rag-indicator';
+}
+
+// ══════════════════════════════
+// DEMO DATA
+// ══════════════════════════════
+function loadDemo() {
+  noteUsername = 'demo_user';
+  document.getElementById('note-user').value = 'demo_user';
+  noteArticles = [
+    { key: 'n001', title: '2024年に読んだ本ベスト10　思考の解像度が上がった一冊', likes: 312, date: '2024-12-20', url: '#', selected: true, fetched: false },
+    { key: 'n002', title: '映画「哀れなるものたち」感想　女性の自由とは何か', likes: 287, date: '2024-11-08', url: '#', selected: true, fetched: false },
+    { key: 'n003', title: 'ナシーム・タレブ「反脆弱性」を読んで　不確実性を味方にする', likes: 256, date: '2024-10-15', url: '#', selected: true, fetched: false },
+    { key: 'n004', title: '映画「PERFECT DAYS」が刺さった理由', likes: 198, date: '2024-09-22', url: '#', selected: false, fetched: false },
+    { key: 'n005', title: '「AIと創造性」を考える　道具か、パートナーか', likes: 175, date: '2024-08-10', url: '#', selected: true, fetched: false },
+    { key: 'n006', title: 'ランニングと読書の意外な共通点', likes: 134, date: '2024-07-05', url: '#', selected: false, fetched: false },
+    { key: 'n007', title: 'ドストエフスキー「カラマーゾフの兄弟」を40代で読む意味', likes: 121, date: '2024-06-18', url: '#', selected: true, fetched: false },
+  ];
+
+  // デモ用本文
+  noteContents['n001'] = '2024年は特に思考の解像度を上げてくれる本に出会えた年だった。ベスト10を選ぶのは難しかったが、特に印象深かったのは「シンプルに考える」という本。複雑に考えがちな自分にとって、本質を見抜く思考法は刺激的だった。AIの時代においても、人間の判断力を磨くことの重要性を感じている。読書は単なる知識のインプットではなく、思考の筋トレだと改めて気づいた一年だった。';
+  noteContents['n002'] = '映画「哀れなるものたち」を観て、女性の自由と自己決定について深く考えさせられた。ベラというキャラクターが無垢な状態から世界を学んでいく過程は、既成概念に縛られない視点を持つことの大切さを教えてくれる。ヨルゴス・ランティモス監督の独特な世界観は、現代社会への強烈な皮肉でもある。自分の価値観を問い直す機会を与えてくれる作品だった。';
+  noteContents['n003'] = 'タレブの「反脆弱性」はコロナ禍以降の世界を理解するための必読書だと思う。不確実性を排除しようとするのではなく、むしろ不確実性から利益を得る仕組みを作るという発想の転換。仕事でもプライベートでも、安定を求めすぎることのリスクについて考えさせられた。AIの普及による変化が激しい時代こそ、この思想は重要だと感じている。';
+  noteContents['n005'] = 'AIと創造性の関係について、道具論とパートナー論の両方から考えてみた。AIは確かに強力な道具だが、使いこなす人間の思考の質が問われる。自分の場合、AIを使うことで記事を書くスピードは上がったが、書くべきことを見つける力は自分で鍛えるしかない。AIが普及するほど、人間独自の経験や視点の価値は上がると思っている。';
+  noteContents['n007'] = 'カラマーゾフの兄弟を40代で読むと、20代とは全く違う読み方ができる。特にアリョーシャの純粋さとドミトリーの情熱の間で揺れる自分を発見する。信仰と理性、父と子、自由と責任というテーマは現代にも通じる普遍的な問いだ。長い小説だが、読み終わった後の充実感は他の作品では得られないものがある。';
+
+  noteArticles.forEach(a => { if (noteContents[a.key]) a.fetched = true; });
+
+  renderNoteList();
+  setStatus('fetch-status', 'done', '✓ デモデータ読み込み完了 — 選択状態を確認して「Stage 2へ」を押してください');
+  document.getElementById('list-controls').style.display = 'flex';
+  document.getElementById('note-list').style.display = 'block';
+  updateSelectedCount();
+}
+
+// ══════════════════════════════
+// STORAGE
+// ══════════════════════════════
+function saveToStorage() {
+  try {
+    const data = {
+      username: noteUsername,
+      articles: noteArticles,
+      contents: noteContents,
+    };
+    localStorage.setItem('note_vision_data', JSON.stringify(data));
+  } catch(e) {
+    console.warn('localStorage保存失敗（容量超過の可能性）:', e);
+  }
+}
+
+function loadFromStorage() {
+  try {
+    const saved = localStorage.getItem('note_vision_data');
+    if (saved) {
+      const data = JSON.parse(saved);
+      noteUsername = data.username || '';
+      noteArticles = data.articles || [];
+      noteContents = data.contents || {};
+      if (noteUsername) document.getElementById('note-user').value = noteUsername;
+      if (noteArticles.length > 0) {
+        renderNoteList();
+        document.getElementById('list-controls').style.display = 'flex';
+        document.getElementById('note-list').style.display = 'block';
+        setStatus('fetch-status', 'done', `✓ 前回のデータを復元 — ${noteArticles.length}件`);
+      }
+    }
+    const savedKey = localStorage.getItem('nv_apikey');
+    if (savedKey) document.getElementById('api-key').value = savedKey;
+  } catch(e) { console.warn('復元失敗:', e); }
+}
+
+function clearAll() {
+  if (!confirm('全データをリセットしますか？')) return;
+  noteArticles = [];
+  noteContents = {};
+  chatHistory = [];
+  cloneReady = false;
+  localStorage.removeItem('note_vision_data');
+  document.getElementById('note-items').innerHTML = '';
+  document.getElementById('note-list').style.display = 'none';
+  document.getElementById('list-controls').style.display = 'none';
+  setStatus('fetch-status', 'running', 'リセット完了');
+}
+
+// ══════════════════════════════
+// PROGRESS
+// ══════════════════════════════
+function showProgress(cur, total) {
+  document.getElementById('progress-wrap').style.display = 'block';
+  updateProgress(cur, total, '');
+}
+function hideProgress() {
+  document.getElementById('progress-wrap').style.display = 'none';
+}
+function updateProgress(cur, total, label) {
+  const pct = total > 0 ? (cur / total * 100) : 0;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = `${cur} / ${total} — ${label}`;
+}
+
+window.addEventListener('load', loadFromStorage);
+</script>
+</body>
+</html>
